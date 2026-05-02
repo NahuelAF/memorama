@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para ti, con todo mi amor 💖</title>
+  <meta name="description" content="Un juego de memoria romántico creado con amor, solo para ti." />
+  <meta name="theme-color" content="#f9a8c9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@400..700&display=swap"     rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Fondo de partículas masivo -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- ════════════════════════════════════
+       PANTALLA 1: LOCK SCREEN
+  ════════════════════════════════════ -->
+  <section id="lock-screen" class="screen active" role="main">
+    <div class="lock-card glass-card">
+
+      <div class="lock-icon-wrap" aria-hidden="true">
+        <div class="lock-body" id="lock-body">
+          <div class="lock-shackle"></div>
+          <div class="lock-face"><div class="lock-keyhole"></div></div>
+        </div>
+      </div>
+
+      <!-- ✏️ Cambia este título -->
+      <h1 class="lock-title">Para ti  princesa🌹</h1>
+      <p class="lock-subtitle">Ingresa una fecha especial <span aria-hidden="true"></span></p>
+      <p class="lock-hint">Formato: DDMMAA</p>
+
+
+      <div class="code-input-wrapper">
+        <div class="code-dots" id="code-dots" tabindex="0" role="button" aria-label="Toca para ingresar el código"></div>
+        <input type="tel" id="secret-input" class="secret-input" maxlength="6"
+          inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Código secreto de 6 dígitos" />
+      </div>
+
+      <p class="error-message" id="error-msg" aria-live="polite" role="alert"></p>
+
+      <button class="unlock-btn" id="unlock-btn" type="button">
+        Abrir el regalo <span aria-hidden="true">🔓</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════
+       PANTALLA 2: JUEGO MEMORAMA
+  ════════════════════════════════════ -->
+  <section id="game-screen" class="screen" role="main" aria-label="Juego de memoria">
+
+    <header class="game-header">
+      <!-- ✏️ Cambia el título del juego -->
+      <h2 class="game-title">Encuentra los pares</h2>
+      <div class="game-stats" aria-live="polite">
+        <div class="stat-box">
+          <span class="stat-number" id="attempts-count">0</span>
+          <span class="stat-label">intentos</span>
+        </div>
+        <div class="stat-box timer-box">
+          <span class="stat-number" id="timer-display">00:00</span>
+          <span class="stat-label">tiempo</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-number"><span id="pairs-found">0</span>/8</span>
+          <span class="stat-label">pares</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="game-board" id="game-board" role="grid" aria-label="Tablero de memorama"></main>
+
+  </section>
+
+  <!-- ════════════════════════════════════
+       MODAL: FOTO REVELADA AL ACERTAR PAR
+       Se muestra cada vez que se encuentran 2 cartas iguales
+  ════════════════════════════════════ -->
+  <div id="pair-modal" class="pair-modal" role="dialog" aria-modal="true" aria-label="¡Par encontrado!" hidden>
+
+    <!-- Fondo difuminado clickeable -->
+    <div class="pair-modal-backdrop" id="pair-modal-backdrop"></div>
+
+    <!-- Explosión de mini partículas del modal -->
+    <canvas id="modal-confetti" aria-hidden="true"></canvas>
+
+    <!-- Contenido principal -->
+    <div class="pair-modal-content">
+
+      <!-- Corona decorativa -->
+      <div class="modal-crown" aria-hidden="true">✨ ¡Par encontrado! ✨</div>
+
+      <!-- Polaroid fotográfico -->
+      <div class="polaroid-frame" id="polaroid-frame">
+        <div class="polaroid-inner">
+
+          <!-- La foto que se "sale" del tablero -->
+          <div class="polaroid-photo-wrap">
+            <img id="pair-modal-img" src="" alt="" loading="lazy" decoding="async" />
+            <!-- Overlay de brillo al revelar -->
+            <div class="photo-shine" aria-hidden="true"></div>
+          </div>
+
+          <!-- Frase romántica escrita encima de la foto -->
+          <div class="polaroid-overlay-text" id="polaroid-overlay-text" aria-hidden="true">
+            <div class="overlay-phrase-wrap">
+              <span class="overlay-phrase" id="overlay-phrase"></span><span class="overlay-cursor" aria-hidden="true">|</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Descripción debajo del polaroid -->
+        <div class="polaroid-label">
+          <span id="polaroid-label-text">un momento nuestro</span>
+          <span class="polaroid-heart" aria-hidden="true">♥</span>
+        </div>
+
+        <!-- Cinta adhesiva decorativa -->
+        <div class="polaroid-tape polaroid-tape--tl" aria-hidden="true"></div>
+        <div class="polaroid-tape polaroid-tape--tr" aria-hidden="true"></div>
+      </div>
+
+      <!-- Botón continuar -->
+      <button class="modal-continue-btn" id="modal-continue-btn" type="button">
+        <span class="btn-text">Seguir jugando</span>
+        <span class="btn-arrow" aria-hidden="true">💕</span>
+      </button>
+
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       PANTALLA 3: FINAL — CARTA DE AMOR
+  ════════════════════════════════════ -->
+  <section id="final-screen" class="screen" role="main" aria-label="Mensaje final">
+
+    <!-- Confetti en canvas -->
+    <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+    <!-- Corazones flotantes -->
+    <div id="hearts-container" aria-hidden="true"></div>
+
+    <!-- Sobre de carta animado -->
+    <div class="envelope-scene" id="envelope-scene">
+
+      <!-- La carta va PRIMERO en el DOM → queda visualmente encima -->
+      <article class="letter-card" id="letter-card" aria-label="Carta de amor">
+
+        <div class="letter-decorations" aria-hidden="true">
+          <span class="letter-deco-rose letter-deco-rose--l">🌸</span>
+          <span class="letter-deco-rose letter-deco-rose--r">🌸</span>
+        </div>
+
+        <!-- ✏️ Cambia el nombre -->
+        <p class="letter-salutation">Para mi princesa,</p>
+
+        <div class="letter-divider" aria-hidden="true">
+          <span>✦</span><span>✦</span><span>✦</span>
+        </div>
+
+        <div class="letter-body" aria-live="polite">
+          <span class="typing-text" id="typing-text"></span><span class="typing-cursor" aria-hidden="true">|</span>
+        </div>
+
+        <div class="letter-sign">
+          <p class="letter-signature">Con todo mi amor ♥</p>
+          <div class="letter-stats">
+            <span id="final-attempts"></span> intentos · <span id="final-time"></span>
+          </div>
+        </div>
+
+      </article>
+
+      <!-- El sobre va DESPUÉS → queda visualmente debajo -->
+      <div class="envelope" id="envelope">
+        <div class="envelope-back"></div>
+        <div class="envelope-flap-bottom"></div>
+        <div class="envelope-flap-top" id="envelope-flap-top">
+          <div class="flap-seal" aria-hidden="true">💌</div>
+        </div>
+        <div class="envelope-front"></div>
+      </div>
+
+    </div>
+
+    <button class="replay-btn" id="replay-btn" type="button" aria-label="Jugar de nuevo">
+      Jugar de nuevo 🔄
+    </button>
+
+  </section>
+
+  <!-- Botón de música — quita `hidden` si tienes music.mp3 -->
+  <button class="music-btn" id="music-btn" type="button" aria-label="Música" hidden>
+    <span id="music-icon">🎵</span>
+  </button>
+  <audio id="bg-music" loop preload="none">
+    <source src="assets/audio/music.mp3" type="audio/mpeg" />
+  </audio>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
